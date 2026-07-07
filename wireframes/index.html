@@ -1,0 +1,867 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Petshot POS — UI Wireframe</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary-50: #F0FDFA;
+      --primary-100: #CCFBF1;
+      --primary-500: #0F766E;
+      --primary-600: #0D6B62;
+      --primary-700: #0B5E56;
+      --primary-900: #134E4A;
+      --accent-400: #E07B5A;
+      --accent-500: #C8553D;
+      --surface-50: #FFFEF9;
+      --surface-100: #FAF7F2;
+      --surface-200: #F0EDE6;
+      --surface-300: #E5E1D8;
+      --sage-100: #E8F0EC;
+      --sage-400: #7BAE94;
+      --sage-500: #5C9478;
+      --neutral-50: #F9F6F3;
+      --neutral-200: #E8E2DC;
+      --neutral-400: #9C8E84;
+      --neutral-600: #6B5E54;
+      --neutral-800: #3D2F28;
+      --neutral-900: #2A1F1A;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: var(--surface-50); color: var(--neutral-800); }
+
+    /* Navigation */
+    .nav-tabs {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--neutral-900); padding: 12px 24px;
+      display: flex; gap: 8px; overflow-x: auto;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+    }
+    .nav-tabs a {
+      color: #fff; text-decoration: none; font-size: 13px;
+      padding: 6px 14px; border-radius: 6px; white-space: nowrap;
+      transition: background .2s;
+    }
+    .nav-tabs a:hover, .nav-tabs a.active { background: var(--primary-500); }
+    .nav-tabs .brand { font-weight: 700; font-size: 15px; margin-right: 16px; }
+
+    /* Page sections */
+    .page-section {
+      max-width: 1400px; margin: 40px auto; padding: 0 24px;
+      display: none;
+    }
+    .page-section.active { display: block; }
+    .page-section h1 { font-size: 24px; margin-bottom: 8px; color: var(--neutral-900); }
+    .page-section .subtitle { color: var(--neutral-600); margin-bottom: 24px; font-size: 14px; }
+
+    /* Layout */
+    .app-layout { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 240px; background: var(--neutral-900); color: #fff;
+      padding: 20px 0; position: fixed; top: 0; left: 0; height: 100vh;
+      display: none;
+    }
+    .sidebar .logo { padding: 0 20px 20px; font-weight: 700; font-size: 18px; border-bottom: 1px solid rgba(255,255,255,0.1); margin-bottom: 12px; }
+    .sidebar nav a {
+      display: flex; align-items: center; gap: 10px;
+      padding: 10px 20px; color: rgba(255,255,255,0.7);
+      text-decoration: none; font-size: 14px; transition: all .2s;
+    }
+    .sidebar nav a:hover, .sidebar nav a.active { background: rgba(255,255,255,0.1); color: #fff; }
+    .main-content { flex: 1; }
+
+    /* Cards */
+    .card {
+      background: var(--surface-100); border: 1px solid var(--surface-300);
+      border-radius: 12px; padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .card-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+    .card-header h3 { font-size: 16px; font-weight: 600; }
+
+    /* Stats */
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .stat-card { background: var(--surface-100); border: 1px solid var(--surface-300); border-radius: 12px; padding: 16px; }
+    .stat-card .label { font-size: 12px; color: var(--neutral-600); text-transform: uppercase; letter-spacing: 0.5px; }
+    .stat-card .value { font-size: 28px; font-weight: 700; color: var(--neutral-900); margin: 4px 0; }
+    .stat-card .change { font-size: 12px; color: var(--sage-500); }
+    .stat-card .change.negative { color: var(--accent-500); }
+
+    /* Buttons */
+    .btn { padding: 8px 16px; border-radius: 8px; font-size: 14px; font-weight: 500; cursor: pointer; border: none; transition: all .2s; }
+    .btn-primary { background: var(--primary-500); color: #fff; }
+    .btn-primary:hover { background: var(--primary-600); }
+    .btn-secondary { background: transparent; border: 1px solid var(--primary-500); color: var(--primary-500); }
+    .btn-ghost { background: transparent; color: var(--neutral-600); }
+    .btn-ghost:hover { background: var(--surface-200); }
+    .btn-destructive { background: var(--accent-500); color: #fff; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+
+    /* Table */
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    thead th { text-align: left; padding: 12px 16px; font-weight: 600; color: var(--neutral-600); border-bottom: 2px solid var(--surface-300); font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+    tbody td { padding: 12px 16px; border-bottom: 1px solid var(--surface-200); }
+    tbody tr:hover { background: var(--surface-100); }
+
+    /* Badges */
+    .badge { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 500; }
+    .badge-success { background: var(--sage-100); color: var(--sage-500); }
+    .badge-warning { background: #FEF3C7; color: #92400E; }
+    .badge-danger { background: #FEE2E2; color: #991B1B; }
+    .badge-info { background: #DBEAFE; color: #1E40AF; }
+    .badge-neutral { background: var(--neutral-50); color: var(--neutral-600); }
+
+    /* Inputs */
+    .input {
+      width: 100%; padding: 10px 12px; border: 1px solid var(--surface-300);
+      border-radius: 8px; font-size: 14px; background: var(--surface-200);
+      outline: none; transition: border .2s;
+    }
+    .input:focus { border-color: var(--primary-500); box-shadow: 0 0 0 3px var(--primary-100); }
+    .input-search { padding-left: 36px; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='%239C8E84' viewBox='0 0 16 16'%3E%3Cpath d='M11.742 10.344a6.5 6.5 0 1 0-1.397 1.398h-.001c.03.04.062.078.098.115l3.85 3.85a1 1 0 0 0 1.415-1.414l-3.85-3.85a1.007 1.007 0 0 0-.115-.1zM12 6.5a5.5 5.5 0 1 1-11 0 5.5 5.5 0 0 1 11 0z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: 12px center; }
+
+    /* POS specific */
+    .pos-layout { display: grid; grid-template-columns: 1fr 380px; gap: 20px; height: calc(100vh - 120px); }
+    .pos-products { overflow-y: auto; }
+    .pos-cart { display: flex; flex-direction: column; }
+    .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+    .product-card {
+      background: var(--surface-100); border: 1px solid var(--surface-300);
+      border-radius: 10px; padding: 12px; cursor: pointer; transition: all .15s;
+    }
+    .product-card:hover { border-color: var(--primary-500); transform: translateY(-1px); box-shadow: 0 4px 12px rgba(0,0,0,0.05); }
+    .product-card .name { font-weight: 500; font-size: 13px; margin-bottom: 4px; }
+    .product-card .price { color: var(--primary-500); font-weight: 600; font-size: 14px; }
+    .product-card .stock { font-size: 11px; color: var(--neutral-400); margin-top: 4px; }
+    .product-card .stock.low { color: var(--accent-500); }
+
+    .cart-item { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px solid var(--surface-200); }
+    .cart-item .item-name { font-size: 13px; font-weight: 500; }
+    .cart-item .item-detail { font-size: 12px; color: var(--neutral-600); }
+    .cart-item .item-price { font-weight: 600; font-size: 13px; text-align: right; }
+    .cart-item .promo-tag { font-size: 11px; color: var(--primary-500); }
+
+    .cart-summary { margin-top: auto; padding-top: 12px; border-top: 2px solid var(--surface-300); }
+    .cart-summary .row { display: flex; justify-content: space-between; padding: 4px 0; font-size: 13px; }
+    .cart-summary .row.total { font-size: 18px; font-weight: 700; color: var(--neutral-900); padding: 8px 0; }
+    .cart-summary .row.discount { color: var(--primary-500); }
+
+    /* Calendar */
+    .calendar-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; background: var(--surface-300); border-radius: 12px; overflow: hidden; }
+    .calendar-header { background: var(--neutral-900); color: #fff; padding: 10px; text-align: center; font-size: 12px; font-weight: 600; }
+    .calendar-cell { background: var(--surface-100); min-height: 100px; padding: 8px; font-size: 11px; }
+    .calendar-cell .date { font-weight: 600; margin-bottom: 4px; color: var(--neutral-600); }
+    .calendar-event { background: var(--primary-50); border-left: 3px solid var(--primary-500); padding: 4px 6px; border-radius: 4px; margin-bottom: 4px; font-size: 10px; }
+    .calendar-event.done { border-color: var(--sage-500); background: var(--sage-100); }
+    .calendar-event.cancelled { border-color: var(--accent-500); background: #FEE2E2; text-decoration: line-through; opacity: 0.6; }
+
+    /* Receipt */
+    .receipt { background: #fff; max-width: 320px; margin: 0 auto; padding: 24px; font-family: 'Courier New', monospace; font-size: 12px; border: 1px dashed var(--neutral-400); border-radius: 8px; }
+    .receipt .header { text-align: center; margin-bottom: 12px; }
+    .receipt .header h4 { font-size: 14px; }
+    .receipt .divider { border-top: 1px dashed var(--neutral-400); margin: 8px 0; }
+    .receipt .line { display: flex; justify-content: space-between; padding: 2px 0; }
+    .receipt .total-line { font-weight: 700; font-size: 14px; }
+
+    /* Alerts */
+    .alert-list { display: flex; flex-direction: column; gap: 8px; }
+    .alert-item { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 8px; font-size: 13px; }
+    .alert-item.warning { background: #FEF3C7; color: #92400E; }
+    .alert-item.info { background: #DBEAFE; color: #1E40AF; }
+    .alert-item.danger { background: #FEE2E2; color: #991B1B; }
+
+    /* Tabs */
+    .tabs { display: flex; gap: 4px; margin-bottom: 20px; border-bottom: 2px solid var(--surface-300); }
+    .tab { padding: 8px 16px; font-size: 14px; color: var(--neutral-600); cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -2px; }
+    .tab.active { color: var(--primary-500); border-bottom-color: var(--primary-500); font-weight: 500; }
+
+    /* Login */
+    .login-container { display: flex; align-items: center; justify-content: center; min-height: 100vh; background: var(--surface-50); }
+    .login-card { width: 100%; max-width: 400px; padding: 40px; }
+    .login-card .logo-text { text-align: center; font-size: 24px; font-weight: 700; color: var(--primary-500); margin-bottom: 32px; }
+    .form-group { margin-bottom: 16px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 500; color: var(--neutral-600); margin-bottom: 6px; }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .pos-layout { grid-template-columns: 1fr; }
+      .stats-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+  </style>
+</head>
+<body>
+
+<!-- TOP NAV -->
+<nav class="nav-tabs">
+  <span class="brand">🐾 Petshot POS</span>
+  <a href="#" onclick="showPage('login')" class="active">Login</a>
+  <a href="#" onclick="showPage('dashboard')">Dashboard</a>
+  <a href="#" onclick="showPage('pos')">Kasir/POS</a>
+  <a href="#" onclick="showPage('inventory')">Inventory</a>
+  <a href="#" onclick="showPage('customers')">Pelanggan</a>
+  <a href="#" onclick="showPage('appointments')">Appointment</a>
+  <a href="#" onclick="showPage('sales')">Penjualan</a>
+  <a href="#" onclick="showPage('promo')">Promo</a>
+  <a href="#" onclick="showPage('membership')">Membership</a>
+  <a href="#" onclick="showPage('receipt')">Receipt</a>
+</nav>
+
+<!-- ==================== LOGIN ==================== -->
+<section id="page-login" class="page-section active">
+  <div class="login-container">
+    <div class="login-card card">
+      <div class="logo-text">🐾 Petshot POS</div>
+      <div class="form-group">
+        <label>Email</label>
+        <input class="input" type="email" placeholder="kasir@petshot.id" value="kasir@petshot.id">
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input class="input" type="password" placeholder="••••••••" value="password123">
+      </div>
+      <button class="btn btn-primary" style="width:100%; margin-top:8px; padding:12px;">Masuk</button>
+      <p style="text-align:center; margin-top:16px; font-size:12px; color:var(--neutral-400);">Petshot Soreang — POS System v1.0</p>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== DASHBOARD ==================== -->
+<section id="page-dashboard" class="page-section">
+  <h1>Dashboard</h1>
+  <p class="subtitle">Overview bisnis hari ini — 8 Juni 2026</p>
+
+  <!-- Stats -->
+  <div class="stats-grid">
+    <div class="stat-card">
+      <div class="label">Hari Ini</div>
+      <div class="value">Rp 1.25M</div>
+      <div class="change">15 transaksi</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Minggu Ini</div>
+      <div class="value">Rp 8.5M</div>
+      <div class="change">95 transaksi</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">Bulan Ini</div>
+      <div class="value">Rp 32.0M</div>
+      <div class="change">380 transaksi</div>
+    </div>
+    <div class="stat-card">
+      <div class="label">vs Bulan Lalu</div>
+      <div class="value">+12.5%</div>
+      <div class="change">↑ pertumbuhan</div>
+    </div>
+  </div>
+
+  <div style="display:grid; grid-template-columns: 1fr 1fr; gap:20px;">
+    <!-- Alerts -->
+    <div class="card">
+      <div class="card-header"><h3>⚠️ Alerts</h3></div>
+      <div class="alert-list">
+        <div class="alert-item warning">📦 Low Stock: Whiskas Tuna (2/5 pcs)</div>
+        <div class="alert-item warning">📦 Low Stock: Vitamin Bulu (1/3 botol)</div>
+        <div class="alert-item info">🎫 Membership Budi expire 5 hari lagi</div>
+        <div class="alert-item danger">💰 Utang supplier: Rp 500.000 (unpaid)</div>
+      </div>
+    </div>
+
+    <!-- Top Products -->
+    <div class="card">
+      <div class="card-header"><h3>🏆 Top 5 Produk (Bulan Ini)</h3></div>
+      <table>
+        <tbody>
+          <tr><td>1. Royal Canin Adult 1kg</td><td style="text-align:right">45 pcs</td><td style="text-align:right; font-weight:600">Rp 5.6M</td></tr>
+          <tr><td>2. Whiskas Tuna 400g</td><td style="text-align:right">38 pcs</td><td style="text-align:right; font-weight:600">Rp 1.0M</td></tr>
+          <tr><td>3. Shampoo Anti Kutu</td><td style="text-align:right">30 pcs</td><td style="text-align:right; font-weight:600">Rp 1.0M</td></tr>
+          <tr><td>4. Kalung Anjing M</td><td style="text-align:right">22 pcs</td><td style="text-align:right; font-weight:600">Rp 990K</td></tr>
+          <tr><td>5. Snack Anjing</td><td style="text-align:right">18 pcs</td><td style="text-align:right; font-weight:600">Rp 540K</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Appointments Today -->
+  <div class="card" style="margin-top:20px;">
+    <div class="card-header"><h3>📅 Appointment Hari Ini</h3></div>
+    <table>
+      <thead><tr><th>Waktu</th><th>Customer</th><th>Pet</th><th>Layanan</th><th>Groomer</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr><td>09:00</td><td>Budi Santoso</td><td>🐕 Max</td><td>Grooming Lengkap</td><td>Ahmad</td><td><span class="badge badge-warning">Pending</span></td></tr>
+        <tr><td>11:00</td><td>Andi Pratama</td><td>🐈 Luna</td><td>Mandi Basic</td><td>Siti</td><td><span class="badge badge-success">Confirmed</span></td></tr>
+        <tr><td>14:00</td><td>Siti Rahayu</td><td>🐕 Buddy</td><td>Trim Bulu</td><td>Ahmad</td><td><span class="badge badge-warning">Pending</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ==================== POS / KASIR ==================== -->
+<section id="page-pos" class="page-section">
+  <h1>Kasir — POS</h1>
+  <p class="subtitle">Cari produk, tambah ke cart, proses pembayaran</p>
+
+  <div class="pos-layout">
+    <!-- Left: Products -->
+    <div class="pos-products">
+      <div style="display:flex; gap:12px; margin-bottom:16px;">
+        <input class="input input-search" placeholder="Cari produk / SKU..." style="flex:1;">
+        <select class="input" style="width:180px;"><option>Semua Kategori</option><option>Makanan</option><option>Aksesoris</option><option>Perawatan</option></select>
+      </div>
+      <div class="product-grid">
+        <div class="product-card">
+          <div class="name">Royal Canin Adult 1kg</div>
+          <div class="price">Rp 125.000</div>
+          <div class="stock">Stok: 15 pcs</div>
+        </div>
+        <div class="product-card">
+          <div class="name">Whiskas Tuna 400g</div>
+          <div class="price">Rp 28.000</div>
+          <div class="stock low">⚠️ Stok: 2 pcs</div>
+        </div>
+        <div class="product-card">
+          <div class="name">Kalung Anjing Size M</div>
+          <div class="price">Rp 45.000</div>
+          <div class="stock">Stok: 8 pcs</div>
+        </div>
+        <div class="product-card">
+          <div class="name">Shampoo Anti Kutu 250ml</div>
+          <div class="price">Rp 35.000</div>
+          <div class="stock">Stok: 12 botol</div>
+        </div>
+        <div class="product-card">
+          <div class="name">Vitamin Bulu 100ml</div>
+          <div class="price">Rp 55.000</div>
+          <div class="stock">Stok: 6 botol</div>
+        </div>
+        <div class="product-card">
+          <div class="name">Snack Anjing 100g</div>
+          <div class="price">Rp 15.000</div>
+          <div class="stock">Stok: 25 pcs</div>
+        </div>
+        <div class="product-card">
+          <div class="name">Tempat Makan Stainless</div>
+          <div class="price">Rp 35.000</div>
+          <div class="stock">Stok: 10 pcs</div>
+        </div>
+        <div class="product-card">
+          <div class="name">Parfum Pet 60ml</div>
+          <div class="price">Rp 25.000</div>
+          <div class="stock">Stok: 8 botol</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Cart -->
+    <div class="pos-cart card" style="padding:16px;">
+      <!-- Customer Select -->
+      <div style="margin-bottom:12px;">
+        <div style="display:flex; align-items:center; gap:8px; padding:8px 12px; background:var(--primary-50); border-radius:8px; border:1px solid var(--primary-100);">
+          <span style="font-size:13px;">👤</span>
+          <span style="font-size:13px; font-weight:500;">Budi Santoso</span>
+          <span style="margin-left:auto; font-size:11px; color:var(--primary-500);">🏆 1.250 poin</span>
+          <button class="btn btn-ghost btn-sm" style="padding:2px 6px;">×</button>
+        </div>
+      </div>
+
+      <!-- Cart Items -->
+      <div style="flex:1; overflow-y:auto;">
+        <div class="cart-item">
+          <div>
+            <div class="item-name">Royal Canin Adult 1kg</div>
+            <div class="item-detail">2 × Rp 125.000</div>
+          </div>
+          <div class="item-price">Rp 250.000</div>
+        </div>
+        <div class="cart-item">
+          <div>
+            <div class="item-name">Shampoo Anti Kutu 250ml</div>
+            <div class="item-detail">1 × Rp 35.000</div>
+            <div class="promo-tag">🏷️ Diskon 20% → -Rp 7.000</div>
+          </div>
+          <div class="item-price">Rp 28.000</div>
+        </div>
+        <div class="cart-item">
+          <div>
+            <div class="item-name">Snack Anjing 100g</div>
+            <div class="item-detail">3 × Rp 15.000</div>
+            <div class="promo-tag">🏷️ Beli 2 Gratis 1 → -Rp 15.000</div>
+          </div>
+          <div class="item-price">Rp 30.000</div>
+        </div>
+      </div>
+
+      <!-- Loyalty Redeem -->
+      <div style="padding:8px 12px; background:var(--sage-100); border-radius:8px; margin:12px 0; font-size:12px;">
+        <div style="display:flex; justify-content:space-between;">
+          <span>Gunakan poin:</span>
+          <span style="font-weight:600;">500 poin = -Rp 500</span>
+        </div>
+      </div>
+
+      <!-- Summary -->
+      <div class="cart-summary">
+        <div class="row"><span>Subtotal</span><span>Rp 315.000</span></div>
+        <div class="row discount"><span>Promo discount</span><span>-Rp 22.000</span></div>
+        <div class="row discount"><span>Loyalty redeem (500 pts)</span><span>-Rp 500</span></div>
+        <div class="row total"><span>TOTAL</span><span>Rp 292.500</span></div>
+      </div>
+
+      <!-- Payment -->
+      <div style="margin-top:12px;">
+        <div style="display:flex; gap:8px; margin-bottom:8px;">
+          <select class="input" style="width:120px;">
+            <option>💵 Cash</option>
+            <option>📱 QRIS</option>
+            <option>🏦 Transfer</option>
+            <option>💳 Card</option>
+          </select>
+          <input class="input" placeholder="Nominal bayar" value="300.000" style="flex:1;">
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:13px; margin-bottom:12px; color:var(--neutral-600);">
+          <span>Kembali:</span>
+          <span style="font-weight:600; color:var(--sage-500);">Rp 7.500</span>
+        </div>
+        <button class="btn btn-primary" style="width:100%; padding:14px; font-size:16px; font-weight:600;">✓ BAYAR</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== INVENTORY ==================== -->
+<section id="page-inventory" class="page-section">
+  <h1>Inventory</h1>
+  <p class="subtitle">Kelola produk, stok, dan kategori</p>
+
+  <div style="display:flex; gap:12px; margin-bottom:20px;">
+    <input class="input input-search" placeholder="Cari produk / SKU..." style="flex:1; max-width:400px;">
+    <select class="input" style="width:180px;"><option>Semua Kategori</option><option>Makanan > Anjing</option><option>Perawatan</option></select>
+    <button class="btn btn-secondary btn-sm" style="white-space:nowrap;">⚠️ Low Stock</button>
+    <button class="btn btn-primary" style="margin-left:auto;">+ Tambah Produk</button>
+  </div>
+
+  <div class="card">
+    <table>
+      <thead><tr><th>Produk</th><th>SKU</th><th>Kategori</th><th>Stok</th><th>Harga Jual</th><th>Harga Beli</th><th></th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>Royal Canin Adult 1kg</strong></td>
+          <td style="color:var(--neutral-400);">RC-ADL-1KG</td>
+          <td><span class="badge badge-neutral">Makanan > Anjing > Dry Food</span></td>
+          <td>15 pcs</td>
+          <td>Rp 125.000</td>
+          <td style="color:var(--neutral-400);">Rp 95.000</td>
+          <td><button class="btn btn-ghost btn-sm">✏️</button></td>
+        </tr>
+        <tr style="background:#FEF3C7;">
+          <td><strong>Whiskas Tuna 400g</strong></td>
+          <td style="color:var(--neutral-400);">WK-T400</td>
+          <td><span class="badge badge-neutral">Makanan > Kucing > Wet Food</span></td>
+          <td style="color:var(--accent-500); font-weight:600;">⚠️ 2 pcs</td>
+          <td>Rp 28.000</td>
+          <td style="color:var(--neutral-400);">Rp 20.000</td>
+          <td><button class="btn btn-ghost btn-sm">✏️</button></td>
+        </tr>
+        <tr>
+          <td><strong>Kalung Anjing Size M</strong></td>
+          <td style="color:var(--neutral-400);">KA-M</td>
+          <td><span class="badge badge-neutral">Aksesoris > Kalung</span></td>
+          <td>8 pcs</td>
+          <td>Rp 45.000</td>
+          <td style="color:var(--neutral-400);">Rp 25.000</td>
+          <td><button class="btn btn-ghost btn-sm">✏️</button></td>
+        </tr>
+        <tr>
+          <td><strong>Shampoo Anti Kutu 250ml</strong> <span class="badge badge-info">Konsinyasi</span></td>
+          <td style="color:var(--neutral-400);">SAK-250</td>
+          <td><span class="badge badge-neutral">Perawatan > Shampoo</span></td>
+          <td>12 botol</td>
+          <td>Rp 35.000</td>
+          <td style="color:var(--neutral-400);">Rp 22.000</td>
+          <td><button class="btn btn-ghost btn-sm">✏️</button></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ==================== CUSTOMERS ==================== -->
+<section id="page-customers" class="page-section">
+  <h1>Pelanggan</h1>
+  <p class="subtitle">Database customer & pet profiles</p>
+
+  <div style="display:flex; gap:12px; margin-bottom:20px;">
+    <input class="input input-search" placeholder="Cari nama / telepon..." style="flex:1; max-width:400px;">
+    <button class="btn btn-primary" style="margin-left:auto;">+ Tambah Pelanggan</button>
+  </div>
+
+  <div style="display:grid; grid-template-columns: 1fr 1.2fr; gap:20px;">
+    <!-- Customer List -->
+    <div class="card">
+      <table>
+        <thead><tr><th>Nama</th><th>Telepon</th><th>Poin</th></tr></thead>
+        <tbody>
+          <tr style="background:var(--primary-50);"><td><strong>Budi Santoso</strong></td><td>0812-3456-789</td><td>🏆 1.250</td></tr>
+          <tr><td>Siti Rahayu</td><td>0856-7890-123</td><td>🏆 500</td></tr>
+          <tr><td>Andi Pratama</td><td>0890-1234-567</td><td>🏆 0</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Customer Detail -->
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:start; margin-bottom:16px;">
+        <div>
+          <h3 style="font-size:18px;">Budi Santoso</h3>
+          <p style="font-size:13px; color:var(--neutral-600);">📞 0812-3456-789 • ✉️ budi@email.com</p>
+          <p style="font-size:13px; color:var(--neutral-600);">📍 Jl. Raya Soreang No. 10</p>
+        </div>
+        <button class="btn btn-ghost btn-sm">✏️ Edit</button>
+      </div>
+
+      <div style="display:flex; gap:12px; margin-bottom:16px;">
+        <div style="padding:8px 12px; background:var(--sage-100); border-radius:8px; font-size:12px;">
+          🏆 <strong>1.250</strong> poin
+        </div>
+        <div style="padding:8px 12px; background:var(--primary-50); border-radius:8px; font-size:12px;">
+          🛍️ <strong>15</strong> transaksi (Rp 1.875K)
+        </div>
+        <div style="padding:8px 12px; background:var(--surface-200); border-radius:8px; font-size:12px;">
+          📱 WA: <span class="badge badge-success">Consent ✓</span>
+        </div>
+      </div>
+
+      <div class="tabs">
+        <div class="tab active">🐾 Pets</div>
+        <div class="tab">🛍️ Transaksi</div>
+        <div class="tab">📅 Appointment</div>
+        <div class="tab">🏆 Loyalty</div>
+        <div class="tab">🎫 Membership</div>
+      </div>
+
+      <!-- Pets Tab -->
+      <div style="display:flex; flex-direction:column; gap:10px;">
+        <div style="display:flex; align-items:center; gap:12px; padding:12px; background:var(--surface-200); border-radius:8px;">
+          <span style="font-size:24px;">🐕</span>
+          <div style="flex:1;">
+            <div style="font-weight:600; font-size:14px;">Max</div>
+            <div style="font-size:12px; color:var(--neutral-600);">Golden Retriever • 3 thn • 28.5 kg • ♂</div>
+            <div style="font-size:11px; color:var(--accent-500); margin-top:2px;">⚠️ Catatan terakhir: "Kulit kering area punggung"</div>
+          </div>
+          <button class="btn btn-ghost btn-sm">→</button>
+        </div>
+        <div style="display:flex; align-items:center; gap:12px; padding:12px; background:var(--surface-200); border-radius:8px;">
+          <span style="font-size:24px;">🐈</span>
+          <div style="flex:1;">
+            <div style="font-weight:600; font-size:14px;">Mimi</div>
+            <div style="font-size:12px; color:var(--neutral-600);">Persia • 2 thn • 4 kg • ♀</div>
+            <div style="font-size:11px; color:var(--sage-500); margin-top:2px;">✅ Kondisi normal</div>
+          </div>
+          <button class="btn btn-ghost btn-sm">→</button>
+        </div>
+        <button class="btn btn-secondary btn-sm" style="align-self:start;">+ Tambah Pet</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== APPOINTMENTS ==================== -->
+<section id="page-appointments" class="page-section">
+  <h1>Appointment</h1>
+  <p class="subtitle">Jadwal grooming — Minggu 8-14 Juni 2026</p>
+
+  <div style="display:flex; justify-content:space-between; margin-bottom:20px;">
+    <div style="display:flex; gap:8px;">
+      <button class="btn btn-ghost">◀</button>
+      <span style="padding:8px; font-weight:600;">8 - 14 Juni 2026</span>
+      <button class="btn btn-ghost">▶</button>
+    </div>
+    <div style="display:flex; gap:8px;">
+      <button class="btn btn-secondary btn-sm">Hari</button>
+      <button class="btn btn-primary btn-sm">Minggu</button>
+      <button class="btn btn-primary" style="margin-left:12px;">+ Buat Appointment</button>
+    </div>
+  </div>
+
+  <div class="calendar-grid">
+    <div class="calendar-header">Sen 8</div>
+    <div class="calendar-header">Sel 9</div>
+    <div class="calendar-header">Rab 10</div>
+    <div class="calendar-header">Kam 11</div>
+    <div class="calendar-header">Jum 12</div>
+    <div class="calendar-header">Sab 13</div>
+    <div class="calendar-header">Min 14</div>
+    <div class="calendar-cell">
+      <div class="calendar-event">
+        <strong>09:00</strong> 🐕 Max<br>
+        Grooming • Ahmad<br>
+        <span class="badge badge-warning" style="margin-top:2px;">Pending</span>
+      </div>
+      <div class="calendar-event done">
+        <strong>10:30</strong> 🐈 Mimi<br>
+        Kuku • Siti<br>
+        <span class="badge badge-success" style="margin-top:2px;">Done</span>
+      </div>
+    </div>
+    <div class="calendar-cell"></div>
+    <div class="calendar-cell">
+      <div class="calendar-event">
+        <strong>14:00</strong> 🐕 Buddy<br>
+        Trim • Ahmad<br>
+        <span class="badge badge-warning" style="margin-top:2px;">Pending</span>
+      </div>
+    </div>
+    <div class="calendar-cell">
+      <div class="calendar-event">
+        <strong>09:00</strong> 🐈 Luna<br>
+        Mandi • Siti<br>
+        <span class="badge badge-success" style="margin-top:2px;">Confirmed</span>
+      </div>
+    </div>
+    <div class="calendar-cell"></div>
+    <div class="calendar-cell">
+      <div class="calendar-event">
+        <strong>08:00</strong> 🐕 Max<br>
+        Grooming • Ahmad<br>
+        <span class="badge badge-info" style="margin-top:2px;">In Progress</span>
+      </div>
+      <div class="calendar-event cancelled">
+        <strong>11:00</strong> 🐈 Mimi<br>
+        Mandi • Siti
+      </div>
+    </div>
+    <div class="calendar-cell"></div>
+  </div>
+</section>
+
+<!-- ==================== SALES HISTORY ==================== -->
+<section id="page-sales" class="page-section">
+  <h1>Riwayat Penjualan</h1>
+  <p class="subtitle">Daftar transaksi penjualan</p>
+
+  <div style="display:flex; gap:12px; margin-bottom:20px;">
+    <input class="input" type="date" value="2026-06-01" style="width:150px;">
+    <span style="align-self:center;">s/d</span>
+    <input class="input" type="date" value="2026-06-08" style="width:150px;">
+    <select class="input" style="width:150px;"><option>Semua Status</option><option>Completed</option><option>Voided</option></select>
+    <input class="input input-search" placeholder="No. Invoice..." style="width:200px;">
+  </div>
+
+  <div class="card">
+    <table>
+      <thead><tr><th>Invoice</th><th>Tanggal</th><th>Customer</th><th>Items</th><th>Total</th><th>Bayar</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>INV-20260608-003</strong></td>
+          <td>8 Jun 14:30</td>
+          <td>Budi Santoso</td>
+          <td>3 items</td>
+          <td style="font-weight:600;">Rp 292.500</td>
+          <td><span class="badge badge-neutral">Cash</span></td>
+          <td><span class="badge badge-success">Completed</span></td>
+        </tr>
+        <tr>
+          <td><strong>INV-20260608-002</strong></td>
+          <td>8 Jun 11:00</td>
+          <td style="color:var(--neutral-400);">Walk-in</td>
+          <td>1 item</td>
+          <td style="font-weight:600;">Rp 45.000</td>
+          <td><span class="badge badge-neutral">QRIS</span></td>
+          <td><span class="badge badge-success">Completed</span></td>
+        </tr>
+        <tr style="background:#FEE2E2;">
+          <td><strong>INV-20260608-001</strong></td>
+          <td>8 Jun 09:15</td>
+          <td>Siti Rahayu</td>
+          <td>2 items</td>
+          <td style="font-weight:600; text-decoration:line-through;">Rp 128.000</td>
+          <td><span class="badge badge-neutral">Cash</span></td>
+          <td><span class="badge badge-danger">Voided</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ==================== PROMO ==================== -->
+<section id="page-promo" class="page-section">
+  <h1>Promo & Diskon</h1>
+  <p class="subtitle">Kelola promo aktif dan terjadwal</p>
+
+  <div class="tabs">
+    <div class="tab active">Aktif</div>
+    <div class="tab">Akan Datang</div>
+    <div class="tab">Selesai</div>
+  </div>
+
+  <button class="btn btn-primary" style="margin-bottom:20px;">+ Buat Promo</button>
+
+  <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap:16px;">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:start;">
+        <div>
+          <h3 style="font-size:15px;">Diskon 20% Semua Shampoo</h3>
+          <p style="font-size:12px; color:var(--neutral-600); margin-top:4px;">Berlaku untuk kategori Perawatan > Shampoo</p>
+        </div>
+        <span class="badge badge-success">Aktif</span>
+      </div>
+      <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+        <span class="badge badge-info">Persentase</span>
+        <span class="badge badge-neutral">1-30 Jun 2026</span>
+        <span class="badge badge-neutral">Max Rp 10.000</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:start;">
+        <div>
+          <h3 style="font-size:15px;">Beli 2 Gratis 1 Snack</h3>
+          <p style="font-size:12px; color:var(--neutral-600); margin-top:4px;">Snack Anjing & Kucing</p>
+        </div>
+        <span class="badge badge-success">Aktif</span>
+      </div>
+      <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+        <span class="badge badge-info">Buy X Get Y</span>
+        <span class="badge badge-neutral">1-30 Jun 2026</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:start;">
+        <div>
+          <h3 style="font-size:15px;">Belanja Min 100K, Diskon 10%</h3>
+          <p style="font-size:12px; color:var(--neutral-600); margin-top:4px;">Semua produk, max diskon Rp 20.000</p>
+        </div>
+        <span class="badge badge-success">Aktif</span>
+      </div>
+      <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+        <span class="badge badge-info">Min Purchase</span>
+        <span class="badge badge-neutral">1-30 Jun 2026</span>
+        <span class="badge badge-neutral">Max Rp 20.000</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ==================== MEMBERSHIP ==================== -->
+<section id="page-membership" class="page-section">
+  <h1>Membership</h1>
+  <p class="subtitle">Paket langganan grooming</p>
+
+  <button class="btn btn-primary" style="margin-bottom:20px;">+ Buat Membership</button>
+
+  <div style="display:grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap:16px; margin-bottom:32px;">
+    <div class="card">
+      <h3 style="font-size:16px;">Paket 10x Grooming Lengkap</h3>
+      <p style="font-size:13px; color:var(--neutral-600); margin:4px 0;">Grooming Lengkap (Mandi + Kuku + Ear) • 6 bulan</p>
+      <div style="display:flex; align-items:baseline; gap:8px; margin:8px 0;">
+        <span style="font-size:22px; font-weight:700; color:var(--primary-500);">Rp 560.000</span>
+        <span style="font-size:13px; text-decoration:line-through; color:var(--neutral-400);">Rp 700.000</span>
+        <span class="badge badge-success">Hemat 20%</span>
+      </div>
+      <button class="btn btn-secondary btn-sm">✏️ Edit</button>
+    </div>
+
+    <div class="card">
+      <h3 style="font-size:16px;">Paket 5x Mandi Basic</h3>
+      <p style="font-size:13px; color:var(--neutral-600); margin:4px 0;">Mandi Basic • 3 bulan</p>
+      <div style="display:flex; align-items:baseline; gap:8px; margin:8px 0;">
+        <span style="font-size:22px; font-weight:700; color:var(--primary-500);">Rp 200.000</span>
+        <span style="font-size:13px; text-decoration:line-through; color:var(--neutral-400);">Rp 250.000</span>
+        <span class="badge badge-success">Hemat 20%</span>
+      </div>
+      <button class="btn btn-secondary btn-sm">✏️ Edit</button>
+    </div>
+  </div>
+
+  <h2 style="font-size:18px; margin-bottom:16px;">Membership Customer Aktif</h2>
+  <div class="card">
+    <table>
+      <thead><tr><th>Customer</th><th>Paket</th><th>Sisa</th><th>Expired</th><th>Status</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><strong>Budi Santoso</strong></td>
+          <td>10x Grooming Lengkap</td>
+          <td><strong>7</strong> / 10 sessions</td>
+          <td>28 Oct 2026 (142 hari)</td>
+          <td><span class="badge badge-success">Active</span></td>
+        </tr>
+        <tr>
+          <td><strong>Siti Rahayu</strong></td>
+          <td>5x Mandi Basic</td>
+          <td><strong>1</strong> / 5 sessions</td>
+          <td>15 Jun 2026 <span style="color:var(--accent-500);">(7 hari!)</span></td>
+          <td><span class="badge badge-warning">Expiring Soon</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<!-- ==================== RECEIPT ==================== -->
+<section id="page-receipt" class="page-section">
+  <h1>Receipt Preview</h1>
+  <p class="subtitle">Tampilan struk setelah checkout</p>
+
+  <div class="receipt">
+    <div class="header">
+      <h4>🐾 PETSHOT SOREANG</h4>
+      <div style="font-size:10px; margin-top:4px;">Jl. Raya Soreang No. 1, Bandung</div>
+      <div style="font-size:10px;">Tel: 022-1234567</div>
+    </div>
+    <div class="divider"></div>
+    <div class="line"><span>INV-20260608-003</span><span>8 Jun 2026 14:30</span></div>
+    <div class="line"><span>Kasir: Siti</span></div>
+    <div class="line"><span>Customer: Budi Santoso</span></div>
+    <div class="divider"></div>
+    <div style="margin-bottom:4px;">
+      <div>Royal Canin Adult 1kg</div>
+      <div class="line"><span>&nbsp;&nbsp;2 × Rp 125.000</span><span>Rp 250.000</span></div>
+    </div>
+    <div style="margin-bottom:4px;">
+      <div>Shampoo Anti Kutu 250ml</div>
+      <div class="line"><span>&nbsp;&nbsp;1 × Rp 35.000</span><span>Rp 35.000</span></div>
+      <div class="line" style="color:var(--primary-500);"><span>&nbsp;&nbsp;Promo 20%</span><span>-Rp 7.000</span></div>
+    </div>
+    <div style="margin-bottom:4px;">
+      <div>Snack Anjing 100g</div>
+      <div class="line"><span>&nbsp;&nbsp;3 × Rp 15.000</span><span>Rp 45.000</span></div>
+      <div class="line" style="color:var(--primary-500);"><span>&nbsp;&nbsp;Beli 2 Gratis 1</span><span>-Rp 15.000</span></div>
+    </div>
+    <div class="divider"></div>
+    <div class="line"><span>Subtotal</span><span>Rp 330.000</span></div>
+    <div class="line" style="color:var(--primary-500);"><span>Diskon Promo</span><span>-Rp 22.000</span></div>
+    <div class="line" style="color:var(--primary-500);"><span>Redeem 500 poin</span><span>-Rp 500</span></div>
+    <div class="divider"></div>
+    <div class="line total-line"><span>TOTAL</span><span>Rp 307.500</span></div>
+    <div class="line"><span>Bayar (Cash)</span><span>Rp 310.000</span></div>
+    <div class="line"><span>Kembali</span><span>Rp 2.500</span></div>
+    <div class="divider"></div>
+    <div class="line" style="color:var(--sage-500);"><span>Poin earned</span><span>+307</span></div>
+    <div class="line" style="color:var(--accent-500);"><span>Poin redeemed</span><span>-500</span></div>
+    <div class="line"><span>Saldo poin</span><span>1.057</span></div>
+    <div class="divider"></div>
+    <div style="text-align:center; margin-top:8px; font-size:11px;">
+      Terima kasih! 🐾<br>
+      <span style="color:var(--neutral-400);">Barang yang sudah dibeli dapat<br>dikembalikan dalam 7 hari</span>
+    </div>
+  </div>
+
+  <div style="text-align:center; margin-top:20px;">
+    <button class="btn btn-primary">🖨️ Print</button>
+    <button class="btn btn-secondary" style="margin-left:8px;">Selesai</button>
+  </div>
+</section>
+
+<script>
+function showPage(page) {
+  document.querySelectorAll('.page-section').forEach(el => el.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelectorAll('.nav-tabs a').forEach(el => el.classList.remove('active'));
+  event.target.classList.add('active');
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,35 @@
+# === Secrets / env ===
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# === Go (backend) ===
+/backend/bin/
+/backend/tmp/
+*.exe
+*.out
+*.test
+
+# === Node / Next.js (frontend) ===
+node_modules/
+/frontend/.next/
+/frontend/out/
+/frontend/build/
+next-env.d.ts
+*.tsbuildinfo
+.pnpm-store/
+
+# === Misc ===
+files.zip
+*.log
+.DS_Store
+Thumbs.db
+
+# === Editor ===
+.vscode/
+.idea/
+
+# === Claude Code ===
+.claude/
