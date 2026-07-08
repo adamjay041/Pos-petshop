@@ -1,4 +1,4 @@
-# Architecture Decisions — Petshot POS
+# Architecture Decisions — Petshop POS
 
 Dokumen ini menjelaskan keputusan arsitektur yang sudah dibuat dan TIDAK boleh diubah
 tanpa diskusi. Untuk reference Claude Code saat generate atau review kode.

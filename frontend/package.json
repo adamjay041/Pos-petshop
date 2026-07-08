@@ -1,5 +1,5 @@
 {
-  "name": "petshot-pos-frontend",
+  "name": "petshop-pos-frontend",
   "version": "0.1.0",
   "private": true,
   "scripts": {
@@ -9,6 +9,7 @@
     "lint": "next lint"
   },
   "dependencies": {
+    "@serwist/next": "^9.5.11",
     "next": "14.2.15",
     "react": "18.3.1",
     "react-dom": "18.3.1"
@@ -19,6 +20,7 @@
     "@types/react-dom": "^18",
     "autoprefixer": "^10.4.20",
     "postcss": "^8.4.47",
+    "serwist": "^9.5.11",
     "tailwindcss": "^3.4.13",
     "typescript": "^5.5.4"
   }

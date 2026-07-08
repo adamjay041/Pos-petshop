@@ -14,14 +14,18 @@ type SaleRepo struct{ pool *pgxpool.Pool }
 func NewSaleRepo(pool *pgxpool.Pool) *SaleRepo { return &SaleRepo{pool} }
 
 func (r *SaleRepo) Create(ctx context.Context, s *domain.Sale) error {
+	var clientRef *string
+	if s.ClientRef != "" {
+		clientRef = &s.ClientRef
+	}
 	_, err := q(ctx, r.pool).Exec(ctx,
 		`INSERT INTO sales (id, tenant_id, invoice_no, customer_id, pet_id, subtotal, discount, member_discount,
-		                    membership_id, total, paid_amount, change_amount, payment_method, notes, created_by)
-		 VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15)`,
+		                    membership_id, total, paid_amount, change_amount, payment_method, notes, client_ref, created_by)
+		 VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)`,
 		s.ID, s.TenantID, s.InvoiceNo, s.CustomerID, s.PetID, s.Subtotal, s.Discount, s.MemberDiscount,
-		s.MembershipID, s.Total, s.PaidAmount, s.ChangeAmount, s.PaymentMethod, s.Notes, s.CreatedBy)
+		s.MembershipID, s.Total, s.PaidAmount, s.ChangeAmount, s.PaymentMethod, s.Notes, clientRef, s.CreatedBy)
 	if err != nil {
-		return err
+		return mapPgErr(err) // unique violation (client_ref / invoice_no) → ErrConflict
 	}
 	for i := range s.Items {
 		it := &s.Items[i]
@@ -46,7 +50,7 @@ func (r *SaleRepo) CountToday(ctx context.Context, tenantID uuid.UUID) (int64, e
 
 const saleCols = `s.id, s.tenant_id, s.invoice_no, s.customer_id, s.pet_id, s.subtotal, s.discount,
 	s.member_discount, s.membership_id, s.total,
-	s.paid_amount, s.change_amount, s.payment_method, COALESCE(s.notes,''), s.created_by, s.created_at,
+	s.paid_amount, s.change_amount, s.payment_method, COALESCE(s.notes,''), COALESCE(s.client_ref,''), s.created_by, s.created_at,
 	COALESCE(c.name,''), COALESCE(p.name,''), COALESCE(u.name,'')`
 
 const saleJoins = ` FROM sales s
@@ -58,7 +62,7 @@ func scanSale(row interface{ Scan(...any) error }) (*domain.Sale, error) {
 	var s domain.Sale
 	err := row.Scan(&s.ID, &s.TenantID, &s.InvoiceNo, &s.CustomerID, &s.PetID, &s.Subtotal, &s.Discount,
 		&s.MemberDiscount, &s.MembershipID, &s.Total,
-		&s.PaidAmount, &s.ChangeAmount, &s.PaymentMethod, &s.Notes, &s.CreatedBy, &s.CreatedAt,
+		&s.PaidAmount, &s.ChangeAmount, &s.PaymentMethod, &s.Notes, &s.ClientRef, &s.CreatedBy, &s.CreatedAt,
 		&s.CustomerName, &s.PetName, &s.CashierName)
 	if err != nil {
 		return nil, mapPgErr(err)
@@ -88,6 +92,15 @@ func (r *SaleRepo) FindByID(ctx context.Context, tenantID, id uuid.UUID) (*domai
 		s.Items = append(s.Items, it)
 	}
 	return s, rows.Err()
+}
+
+func (r *SaleRepo) FindByClientRef(ctx context.Context, tenantID uuid.UUID, clientRef string) (*domain.Sale, error) {
+	s, err := scanSale(q(ctx, r.pool).QueryRow(ctx,
+		`SELECT `+saleCols+saleJoins+` WHERE s.tenant_id=$1 AND s.client_ref=$2`, tenantID, clientRef))
+	if err != nil {
+		return nil, err
+	}
+	return r.FindByID(ctx, tenantID, s.ID) // muat ulang beserta items
 }
 
 func (r *SaleRepo) List(ctx context.Context, tenantID uuid.UUID, f domain.SaleFilter) ([]domain.Sale, int64, error) {

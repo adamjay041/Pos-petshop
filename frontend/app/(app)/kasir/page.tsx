@@ -4,9 +4,17 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import CameraScanner from '@/components/CameraScanner';
 import Modal from '@/components/Modal';
 import MoneyInput from '@/components/MoneyInput';
-import { api, ApiError } from '@/lib/api';
+import { api, ApiError, currentUser } from '@/lib/api';
 import { barcodeSvg } from '@/lib/barcode';
 import { formatDateTime, formatRupiah, speciesEmoji } from '@/lib/format';
+import {
+  listPendingSales,
+  newClientRef,
+  queueSale,
+  removePendingSale,
+  syncPendingSales,
+  type PendingSale,
+} from '@/lib/offline';
 import type { Customer, CustomerMembership, MemberScan, Pet, Product, Sale, Service } from '@/lib/types';
 
 // Member bisa dipasang lewat scan kartu (pet pasti ada) atau dipilih manual
@@ -50,6 +58,9 @@ export default function KasirPage() {
   const [message, setMessage] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [scannerOpen, setScannerOpen] = useState(false);
   const [receipt, setReceipt] = useState<Sale | null>(null);
+  const [receiptOffline, setReceiptOffline] = useState(false);
+  const [pendingList, setPendingList] = useState<PendingSale[]>([]);
+  const [pendingOpen, setPendingOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const scanRef = useRef<HTMLInputElement>(null);
 
@@ -65,6 +76,31 @@ export default function KasirPage() {
   useEffect(() => {
     load();
   }, [load]);
+
+  // --- Antrian transaksi offline (Fase C) ---
+
+  const refreshPending = useCallback(async () => {
+    setPendingList(await listPendingSales().catch(() => []));
+  }, []);
+
+  const doSync = useCallback(async () => {
+    const r = await syncPendingSales();
+    if (r.synced > 0) {
+      flash('ok', `✅ ${r.synced} transaksi offline tersinkron`);
+      load(); // stok berubah setelah sync
+    }
+    if (r.failed > 0) {
+      flash('err', `⚠️ ${r.failed} transaksi ditolak server — cek daftar offline`);
+    }
+    refreshPending();
+  }, [load, refreshPending]);
+
+  useEffect(() => {
+    refreshPending();
+    doSync(); // sisa antrian dari sesi sebelumnya
+    window.addEventListener('online', doSync);
+    return () => window.removeEventListener('online', doSync);
+  }, [doSync, refreshPending]);
 
   function flash(type: 'ok' | 'err', text: string) {
     setMessage({ type, text });
@@ -195,35 +231,99 @@ export default function KasirPage() {
   const paidNum = parseInt(paid || '0', 10) || 0;
   const change = paidNum - total;
 
+  function resetAfterCheckout() {
+    setCart([]);
+    setMember(null);
+    setDiscount('');
+    setPaid('');
+  }
+
   async function checkout() {
     if (cart.length === 0 || busy) return;
     setBusy(true);
-    try {
-      const res = await api<Sale>('/sales', {
-        method: 'POST',
-        body: {
-          customer_id: member?.customer.id ?? null,
-          pet_id: member?.pet?.id ?? null,
-          items: cart.map((it) => ({
-            type: it.type,
-            product_id: it.type === 'product' ? it.id : undefined,
-            service_id: it.type === 'service' ? it.id : undefined,
-            quantity: it.quantity,
-          })),
-          discount: discountNum,
-          payment_method: payment,
-          paid_amount: paidNum,
-          notes: '',
-        },
+    // client_ref = idempotency key: kalau request putus di tengah jalan lalu
+    // di-retry dari antrian offline, server tidak akan mencatat dobel.
+    const clientRef = newClientRef();
+    const body = {
+      customer_id: member?.customer.id ?? null,
+      pet_id: member?.pet?.id ?? null,
+      items: cart.map((it) => ({
+        type: it.type,
+        product_id: it.type === 'product' ? it.id : undefined,
+        service_id: it.type === 'service' ? it.id : undefined,
+        quantity: it.quantity,
+      })),
+      discount: discountNum,
+      payment_method: payment,
+      paid_amount: paidNum,
+      notes: '',
+      client_ref: clientRef,
+    };
+
+    // Simpan ke antrian offline; struk memakai perkiraan client-side
+    // (invoice & diskon member final ditentukan server saat sinkron).
+    const queueOffline = async () => {
+      const pseudo: Sale = {
+        id: clientRef,
+        invoice_no: clientRef,
+        customer_id: member?.customer.id ?? null,
+        customer_name: member?.customer.name ?? '',
+        pet_id: member?.pet?.id ?? null,
+        pet_name: member?.pet?.name ?? '',
+        subtotal,
+        discount: discountNum,
+        member_discount: memberDiscount,
+        total,
+        paid_amount: paidNum,
+        change_amount: change,
+        payment_method: payment,
+        notes: '',
+        cashier_name: (currentUser() as { name?: string } | null)?.name ?? '',
+        created_at: new Date().toISOString(),
+        items: cart.map((it, i) => ({
+          id: `${clientRef}-${i}`,
+          item_type: it.type,
+          product_id: it.type === 'product' ? it.id : null,
+          service_id: it.type === 'service' ? it.id : null,
+          item_name: it.name,
+          unit_price: it.price,
+          quantity: it.quantity,
+          subtotal: it.price * it.quantity,
+        })),
+      };
+      await queueSale({
+        client_ref: clientRef,
+        body,
+        display: pseudo,
+        created_at: new Date().toISOString(),
+        status: 'pending',
       });
-      setReceipt(res.data);
-      setCart([]);
-      setMember(null);
-      setDiscount('');
-      setPaid('');
-      load(); // refresh stok
-    } catch (err) {
-      flash('err', err instanceof Error ? err.message : 'Checkout gagal');
+      setReceipt(pseudo);
+      setReceiptOffline(true);
+      resetAfterCheckout();
+      refreshPending();
+    };
+
+    try {
+      if (!navigator.onLine) {
+        await queueOffline();
+        return;
+      }
+      try {
+        const res = await api<Sale>('/sales', { method: 'POST', body });
+        setReceipt(res.data);
+        setReceiptOffline(false);
+        resetAfterCheckout();
+        load(); // refresh stok
+      } catch (err) {
+        if (err instanceof ApiError) {
+          // Server terjangkau tapi menolak (stok habis dll) — bukan kasus offline
+          flash('err', err.message);
+        } else {
+          // Gagal jaringan di tengah jalan → antre; client_ref menjamin tidak dobel
+          await queueOffline();
+        }
+      }
     } finally {
       setBusy(false);
     }
@@ -247,7 +347,7 @@ export default function KasirPage() {
       .line { border-top: 1px dashed #000; margin: 6px 0; }
       .bc { text-align: center; margin-top: 8px; }
     </style></head><body>
-      <h3>🐾 Petshot</h3>
+      <h3>🐾 Petshop</h3>
       <div class="c">Soreang, Bandung</div>
       <div class="line"></div>
       <div>${sale.invoice_no}</div>
@@ -281,7 +381,17 @@ export default function KasirPage() {
   return (
     <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <h1 className="text-2xl font-bold">🛒 Kasir</h1>
+        <div className="flex items-center gap-3">
+          <h1 className="text-2xl font-bold">🛒 Kasir</h1>
+          {pendingList.length > 0 && (
+            <button
+              className={`badge ${pendingList.some((p) => p.status === 'failed') ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-800'}`}
+              onClick={() => setPendingOpen(true)}
+            >
+              🕗 {pendingList.length} transaksi offline
+            </button>
+          )}
+        </div>
         {message && (
           <span className={`badge ${message.type === 'ok' ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-700'}`}>
             {message.text}
@@ -555,10 +665,82 @@ export default function KasirPage() {
         />
       )}
 
+      {/* Antrian transaksi offline */}
+      <Modal title="🕗 Transaksi Offline" open={pendingOpen} onClose={() => setPendingOpen(false)}>
+        <div className="space-y-3 text-sm">
+          {pendingList.length === 0 ? (
+            <p className="py-4 text-center text-gray-500">Semua transaksi sudah tersinkron ✅</p>
+          ) : (
+            <ul className="max-h-72 space-y-2 overflow-y-auto">
+              {pendingList.map((p) => (
+                <li key={p.client_ref} className={`rounded-lg border p-3 ${p.status === 'failed' ? 'border-red-300 bg-red-50' : 'border-gray-200'}`}>
+                  <div className="flex items-center justify-between">
+                    <span className="font-mono text-xs">{p.client_ref}</span>
+                    <span className={`badge ${p.status === 'failed' ? 'bg-red-100 text-red-700' : 'bg-amber-100 text-amber-800'}`}>
+                      {p.status === 'failed' ? 'Ditolak' : 'Menunggu'}
+                    </span>
+                  </div>
+                  <div className="mt-1 text-gray-600">
+                    {formatDateTime(p.created_at)} · {p.display.items.length} item · <strong>{formatRupiah(p.display.total)}</strong>
+                    {p.display.customer_name && <> · {p.display.customer_name}</>}
+                  </div>
+                  {p.error && <p className="mt-1 text-xs text-red-600">⚠️ {p.error}</p>}
+                  {p.status === 'failed' && (
+                    <div className="mt-2 flex gap-2">
+                      <button
+                        className="btn-secondary text-xs"
+                        onClick={async () => {
+                          // coba ulang: kembalikan ke pending lalu sync
+                          await queueSale({ ...p, status: 'pending', error: undefined });
+                          doSync();
+                        }}
+                      >
+                        🔄 Coba lagi
+                      </button>
+                      <button
+                        className="btn-secondary text-xs text-red-600"
+                        onClick={async () => {
+                          if (!confirm('Hapus transaksi ini dari antrian? Transaksi TIDAK akan tercatat.')) return;
+                          await removePendingSale(p.client_ref);
+                          refreshPending();
+                        }}
+                      >
+                        🗑️ Hapus
+                      </button>
+                    </div>
+                  )}
+                </li>
+              ))}
+            </ul>
+          )}
+          <div className="flex justify-end gap-2">
+            <button className="btn-secondary" onClick={() => setPendingOpen(false)}>Tutup</button>
+            <button className="btn-primary" onClick={doSync} disabled={pendingList.length === 0}>
+              🔄 Sinkronkan Sekarang
+            </button>
+          </div>
+          <p className="text-xs text-gray-500">
+            Transaksi offline dikirim otomatis saat koneksi kembali. Nomor invoice final & diskon member
+            ditentukan server saat sinkron. "Ditolak" berarti server menolak (mis. stok sudah habis) —
+            putuskan coba lagi atau hapus.
+          </p>
+        </div>
+      </Modal>
+
       {/* Struk */}
-      <Modal title="✅ Transaksi Berhasil" open={!!receipt} onClose={() => setReceipt(null)}>
+      <Modal
+        title={receiptOffline ? '🕗 Tersimpan Offline' : '✅ Transaksi Berhasil'}
+        open={!!receipt}
+        onClose={() => setReceipt(null)}
+      >
         {receipt && (
           <div className="space-y-3 text-sm">
+            {receiptOffline && (
+              <p className="rounded-lg bg-amber-50 p-2 text-xs text-amber-800">
+                📡 Tidak ada koneksi — transaksi masuk antrian dan akan dikirim otomatis saat online.
+                Nomor di bawah adalah ref sementara; invoice final dibuat server saat sinkron.
+              </p>
+            )}
             <div className="rounded-lg bg-gray-50 p-3">
               <div className="font-mono font-semibold">{receipt.invoice_no}</div>
               <div className="text-gray-500">{formatDateTime(receipt.created_at)} · {receipt.cashier_name}</div>

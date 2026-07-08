@@ -1,4 +1,4 @@
-# Database Schema — Petshot POS
+# Database Schema — Petshop POS
 
 PostgreSQL. No ORM — raw SQL via `pgx`. Driver: `github.com/jackc/pgx/v5`.
 

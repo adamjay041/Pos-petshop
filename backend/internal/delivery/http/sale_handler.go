@@ -41,6 +41,7 @@ func (h *SaleHandler) Checkout(c *gin.Context) {
 		PaymentMethod: req.PaymentMethod,
 		PaidAmount:    req.PaidAmount,
 		Notes:         req.Notes,
+		ClientRef:     req.ClientRef,
 	}
 	for _, it := range req.Items {
 		item := usecase.CheckoutItem{Type: it.Type, Quantity: it.Quantity}

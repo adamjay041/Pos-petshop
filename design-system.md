@@ -1,4 +1,4 @@
-# Design System — Petshot POS
+# Design System — Petshop POS
 
 Referensi warna, typography, spacing, dan pola komponen untuk Claude Code.
 File token lengkap: `frontend/assets/css/tokens.css` dan `frontend/tailwind.config.js`
@@ -168,7 +168,7 @@ Gunakan Tailwind default spacing. Panduan konteks:
 ┌─────────────────────────────────────────────────────┐
 │ Sidebar (240px, bg-neutral-900, text-white)         │
 │ ┌─────────────────────────────────────────────────┐ │
-│ │ Logo Petshot POS                                 │ │
+│ │ Logo Petshop POS                                 │ │
 │ │ ─────────────────                                │ │
 │ │ 🏠 Dashboard                                     │ │
 │ │ 🛒 Kasir                                         │ │

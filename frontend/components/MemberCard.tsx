@@ -12,7 +12,7 @@ function cardHtml(pet: Pet, owner: Customer): string {
   return `
   <div class="member-card">
     <div class="mc-head">
-      <span class="mc-brand">🐾 Petshot</span>
+      <span class="mc-brand">🐾 Petshop</span>
       <span class="mc-type">MEMBER CARD</span>
     </div>
     <div class="mc-body">

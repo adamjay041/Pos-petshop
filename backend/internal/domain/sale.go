@@ -22,6 +22,7 @@ type Sale struct {
 	ChangeAmount   int64
 	PaymentMethod  string // 'cash' | 'qris' | 'transfer'
 	Notes          string
+	ClientRef      string // idempotency key dari client (transaksi offline) — kosong = tidak dipakai
 	CreatedBy      uuid.UUID
 	CreatedAt      time.Time
 
@@ -61,6 +62,8 @@ type SaleRepository interface {
 	// Create menyimpan sale beserta items-nya (panggil di dalam transaksi).
 	Create(ctx context.Context, s *Sale) error
 	FindByID(ctx context.Context, tenantID, id uuid.UUID) (*Sale, error)
+	// FindByClientRef untuk idempotency transaksi offline (ErrNotFound jika belum ada).
+	FindByClientRef(ctx context.Context, tenantID uuid.UUID, clientRef string) (*Sale, error)
 	List(ctx context.Context, tenantID uuid.UUID, f SaleFilter) ([]Sale, int64, error)
 	// CountToday menghitung transaksi hari ini (untuk nomor invoice berurutan).
 	CountToday(ctx context.Context, tenantID uuid.UUID) (int64, error)

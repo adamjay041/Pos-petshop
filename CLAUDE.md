@@ -1,6 +1,6 @@
-# Petshot POS
+# Petshop POS
 
-Custom POS system for Petshot pet shop (Soreang, Bandung). Built as a pilot project
+Custom POS system for Petshop pet shop (Soreang, Bandung). Built as a pilot project
 with SaaS multi-tenant architecture baked in from day one. Solo developer.
 
 ## Stack
@@ -123,7 +123,7 @@ func (h *SaleHandler) Create(c *gin.Context) {
 - SaaS platform (billing, tenant mgmt, auth gateway, app catalog) = project terpisah nanti
 - Tujuan: platform bisa host multiple apps (POS, salon, klinik, dll)
 
-## Phase 1 — Core + High Value (Pilot Petshot)
+## Phase 1 — Core + High Value (Pilot Petshop)
 
 | Module | Go package | Nuxt pages |
 |---|---|---|

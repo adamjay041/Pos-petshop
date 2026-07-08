@@ -1,4 +1,4 @@
-# Petshot POS
+# Petshop POS
 
 POS pet shop (Soreang, Bandung) — Go + Next.js + PostgreSQL, clean architecture, multi-tenant.
 

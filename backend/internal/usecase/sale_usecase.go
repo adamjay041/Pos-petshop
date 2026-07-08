@@ -2,6 +2,7 @@ package usecase
 
 import (
 	"context"
+	"errors"
 	"fmt"
 	"time"
 
@@ -25,6 +26,10 @@ type CheckoutCommand struct {
 	PaymentMethod string // 'cash' | 'qris' | 'transfer'
 	PaidAmount    int64
 	Notes         string
+	// ClientRef — idempotency key dari client (transaksi offline yang di-retry).
+	// Kalau sale dengan ref sama sudah ada, checkout mengembalikan sale itu
+	// tanpa mencatat ulang / memotong stok lagi.
+	ClientRef string
 }
 
 var validPaymentMethods = map[string]bool{"cash": true, "qris": true, "transfer": true}
@@ -79,6 +84,16 @@ func (u *SaleUsecase) Checkout(ctx context.Context, cmd CheckoutCommand) (*domai
 	if cmd.Discount < 0 {
 		return nil, fmt.Errorf("SaleUsecase.Checkout: diskon tidak valid: %w", domain.ErrInvalidInput)
 	}
+	if len(cmd.ClientRef) > 64 {
+		return nil, fmt.Errorf("SaleUsecase.Checkout: client_ref terlalu panjang: %w", domain.ErrInvalidInput)
+	}
+
+	// Idempotency: request yang sama pernah berhasil → kembalikan hasil lama.
+	if cmd.ClientRef != "" {
+		if existing, err := u.saleRepo.FindByClientRef(ctx, tenantID, cmd.ClientRef); err == nil {
+			return existing, nil
+		}
+	}
 
 	// Kartu member: scan barcode kartu → pet → otomatis terhubung ke pemiliknya.
 	if cmd.PetID != nil {
@@ -105,6 +120,7 @@ func (u *SaleUsecase) Checkout(ctx context.Context, cmd CheckoutCommand) (*domai
 		PaymentMethod: cmd.PaymentMethod,
 		PaidAmount:    cmd.PaidAmount,
 		Notes:         cmd.Notes,
+		ClientRef:     cmd.ClientRef,
 		CreatedBy:     userID,
 	}
 
@@ -205,6 +221,13 @@ func (u *SaleUsecase) Checkout(ctx context.Context, cmd CheckoutCommand) (*domai
 		return u.saleRepo.Create(txCtx, sale)
 	})
 	if err != nil {
+		// Race: dua retry dengan client_ref sama masuk bersamaan — transaksi ini
+		// kalah unique index, tapi transaksi kembarannya sudah berhasil tercatat.
+		if cmd.ClientRef != "" && errors.Is(err, domain.ErrConflict) {
+			if existing, ferr := u.saleRepo.FindByClientRef(ctx, tenantID, cmd.ClientRef); ferr == nil {
+				return existing, nil
+			}
+		}
 		return nil, fmt.Errorf("SaleUsecase.Checkout: %w", err)
 	}
 

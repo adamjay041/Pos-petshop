@@ -50,10 +50,10 @@ func renderTemplate(msg domain.NotificationMessage) string {
 	}
 	switch msg.Template {
 	case "appointment_confirmation":
-		return fmt.Sprintf("Halo %s! 🐾\n\nAppointment grooming untuk %s sudah terjadwal:\n📅 %s\n✂️ %s\n\nTerima kasih telah memilih Petshot! 🐕",
+		return fmt.Sprintf("Halo %s! 🐾\n\nAppointment grooming untuk %s sudah terjadwal:\n📅 %s\n✂️ %s\n\nTerima kasih telah memilih Petshop! 🐕",
 			get("customer_name"), get("pet_name"), when, get("service_name"))
 	case "appointment_reminder":
-		return fmt.Sprintf("Halo %s! 🐾\n\nReminder: appointment grooming untuk %s besok:\n📅 %s\n✂️ %s\n\nSampai jumpa di Petshot! 🐕",
+		return fmt.Sprintf("Halo %s! 🐾\n\nReminder: appointment grooming untuk %s besok:\n📅 %s\n✂️ %s\n\nSampai jumpa di Petshop! 🐕",
 			get("customer_name"), get("pet_name"), when, get("service_name"))
 	default:
 		b, _ := json.Marshal(p)

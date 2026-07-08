@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import { api, clearSession, currentUser } from '@/lib/api';
+import { syncPendingSales } from '@/lib/offline';
 import type { User } from '@/lib/types';
 
 // roles: siapa yang melihat menu ini — tanpa roles = semua.
@@ -27,6 +28,26 @@ export default function Shell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [user, setUser] = useState<User | null>(null);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [offline, setOffline] = useState(false);
+
+  // Indikator jaringan — kasir perlu tahu kondisi koneksi sebelum checkout.
+  // Saat koneksi kembali, antrian transaksi offline dikirim otomatis (idempotent
+  // via client_ref, jadi aman walau halaman kasir juga memicu sync yang sama).
+  useEffect(() => {
+    setOffline(!navigator.onLine);
+    syncPendingSales().catch(() => {});
+    const on = () => {
+      setOffline(false);
+      syncPendingSales().catch(() => {});
+    };
+    const off = () => setOffline(true);
+    window.addEventListener('online', on);
+    window.addEventListener('offline', off);
+    return () => {
+      window.removeEventListener('online', on);
+      window.removeEventListener('offline', off);
+    };
+  }, []);
 
   useEffect(() => {
     const token = localStorage.getItem('access_token');
@@ -78,7 +99,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         >
           ☰
         </button>
-        <span className="text-lg font-bold text-brand-700">🐕 Petshot POS</span>
+        <span className="text-lg font-bold text-brand-700">🐕 Petshop POS</span>
       </header>
 
       {/* Overlay drawer mobile */}
@@ -95,7 +116,7 @@ export default function Shell({ children }: { children: React.ReactNode }) {
         <div className="flex items-center justify-between px-5 py-5">
           <div className="flex items-center gap-2">
             <span className="text-2xl">🐕</span>
-            <span className="text-lg font-bold text-brand-700">Petshot POS</span>
+            <span className="text-lg font-bold text-brand-700">Petshop POS</span>
           </div>
           <button className="text-gray-400 lg:hidden" onClick={() => setDrawerOpen(false)} aria-label="Tutup menu">
             ✕
@@ -130,6 +151,13 @@ export default function Shell({ children }: { children: React.ReactNode }) {
       <main className="min-w-0 flex-1 p-4 pt-[4.5rem] md:p-6 md:pt-[4.5rem] lg:ml-60 lg:p-8 lg:pt-8">
         {children}
       </main>
+
+      {/* Banner offline */}
+      {offline && (
+        <div className="fixed inset-x-0 bottom-0 z-50 bg-amber-500 py-1.5 text-center text-sm font-medium text-white">
+          📡 Offline — data terakhir ditampilkan, transaksi butuh koneksi
+        </div>
+      )}
     </div>
   );
 }

@@ -1,6 +1,6 @@
-# Module Specifications — Petshot POS
+# Module Specifications — Petshop POS
 
-8 modul yang disepakati dalam SRS. Scope ini FINAL untuk pilot Petshot.
+8 modul yang disepakati dalam SRS. Scope ini FINAL untuk pilot Petshop.
 Jangan tambah fitur di luar yang tertulis di sini tanpa konfirmasi klien.
 
 ---
@@ -171,7 +171,7 @@ Jangan tambah fitur di luar yang tertulis di sini tanpa konfirmasi klien.
 
 ## Global Out of Scope (Pilot)
 
-Hal-hal berikut ini TIDAK akan dikerjakan untuk pilot Petshot:
+Hal-hal berikut ini TIDAK akan dikerjakan untuk pilot Petshop:
 - Offline mode / service worker / PWA
 - Multi-cabang / multi-tenant UI (arsitektur siap, tapi UI single-tenant)
 - Integrasi akuntansi (jurnal, neraca)

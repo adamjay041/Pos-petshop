@@ -1,17 +1,19 @@
-# Deploy Petshot POS (Gratis)
+# Deploy Petshop POS (Gratis)
 
-Panduan deploy pilot Petshot POS pakai layanan **free tier** — tanpa kartu kredit, cukup akun GitHub.
+Panduan deploy pilot Petshop POS pakai layanan **free tier** — biaya $0, cukup akun GitHub (+ kartu untuk verifikasi Render, lihat catatan di bawah).
 
 ## Stack yang dipakai
 
 | Komponen | Platform | Kenapa |
 |---|---|---|
-| PostgreSQL | [Neon](https://neon.tech) | Serverless Postgres, free tier 0.5 GB storage, tanpa kartu kredit |
+| PostgreSQL | [Neon](https://neon.tech) | Serverless Postgres, free tier 0.5 GB storage, tanpa kartu |
 | Backend (Go) | [Render](https://render.com) | Deploy langsung dari `backend/Dockerfile`, free web service |
-| Frontend (Next.js) | [Vercel](https://vercel.com) | Native support Next.js App Router, dari pembuat Next.js |
+| Frontend (Next.js) | [Vercel](https://vercel.com) | Native support Next.js App Router, dari pembuat Next.js, tanpa kartu |
+
+**Soal kartu kredit di Render:** saat sign up, Render melakukan **otorisasi sementara $1** ke kartu untuk verifikasi anti-fraud — bukan biaya nyata, dananya dilepas otomatis (biasanya hilang dari mutasi dalam beberapa hari). Ini praktik standar di hampir semua platform hosting compute gratis (Render, Fly.io, Railway, dll), beda dengan Neon/Vercel yang murni tidak perlu kartu sama sekali. Kartu debit umumnya bisa dipakai.
 
 **Keterbatasan free tier (perlu tahu sebelum pilot ke klien beneran):**
-- Render free service **sleep setelah 15 menit tanpa traffic** — request pertama setelah itu lambat (cold start ±30–50 detik). Untuk pilot toko fisik yang buka jam kerja, ini bisa terasa saat kasir pertama kali pakai di pagi hari.
+- Render free service **sleep setelah 15 menit tanpa traffic** — request pertama setelah itu lambat (cold start ±30–60 detik). Untuk pilot toko fisik yang buka jam kerja, ini bisa terasa saat kasir pertama kali pakai di pagi hari.
 - Neon free tier: 0.5 GB storage, compute auto-suspend saat idle (auto-wake saat ada query, delay singkat).
 - Kalau nanti butuh selalu-on tanpa cold start, upgrade ke plan berbayar (Render Starter ~$7/bln) — arsitektur tidak berubah, tinggal ganti tier.
 
@@ -46,7 +48,8 @@ Panduan deploy pilot Petshot POS pakai layanan **free tier** — tanpa kartu kre
    |---|---|
    | Root Directory | `backend` |
    | Runtime | Docker |
-   | Dockerfile Path | `backend/Dockerfile` |
+   | Dockerfile Path | `Dockerfile` (relatif ke Root Directory — **jangan** isi `backend/Dockerfile`, itu akan membuat Render salah menentukan build context dan gagal dengan error `"/go.mod": not found`) |
+   | Docker Build Context Directory | kosongkan / `.` (ikut Root Directory) |
    | Instance Type | Free |
 4. Tambahkan **Environment Variables**:
    | Key | Value |
@@ -58,7 +61,7 @@ Panduan deploy pilot Petshot POS pakai layanan **free tier** — tanpa kartu kre
    | `APP_ENV` | `production` |
    | `CORS_ORIGINS` | domain Vercel nanti, mis. `https://petshot-pos.vercel.app` (isi setelah step 3, lalu redeploy) |
    | `DEFAULT_TENANT_SLUG` | `petshot` |
-   | `DEFAULT_ADMIN_NAME` | `Owner Petshot` |
+   | `DEFAULT_ADMIN_NAME` | `Owner Petshop` |
    | `DEFAULT_ADMIN_EMAIL` | email login pertama, mis. `owner@petshot.id` |
    | `DEFAULT_ADMIN_PASSWORD` | password kuat — **ganti dari default setelah login pertama** |
 
@@ -100,6 +103,7 @@ Panduan deploy pilot Petshot POS pakai layanan **free tier** — tanpa kartu kre
 
 | Gejala | Kemungkinan penyebab |
 |---|---|
+| Build gagal: `"/go.mod": not found` saat `COPY go.mod go.sum* ./` | Root Directory & Dockerfile Path Render saling bentrok — pastikan Root Directory = `backend` dan Dockerfile Path = `Dockerfile` saja (bukan `backend/Dockerfile`). Setelah diperbaiki, deploy ulang dengan **Clear build cache & deploy**, jangan sekadar redeploy |
 | Login gagal / 401 terus | `DATABASE_URL` salah, atau migration belum lengkap dijalankan |
 | Error CORS di browser console | `CORS_ORIGINS` di Render belum match domain Vercel persis (termasuk `https://`, tanpa trailing slash) |
 | Loading lama di request pertama | Normal — cold start Render free tier, tunggu ±30–50 detik |
@@ -118,7 +122,7 @@ NOTIF_PROVIDER=log
 APP_ENV=production
 CORS_ORIGINS=https://<domain-vercel>
 DEFAULT_TENANT_SLUG=petshot
-DEFAULT_ADMIN_NAME=Owner Petshot
+DEFAULT_ADMIN_NAME=Owner Petshop
 DEFAULT_ADMIN_EMAIL=owner@petshot.id
 DEFAULT_ADMIN_PASSWORD=<password-kuat>
 ```

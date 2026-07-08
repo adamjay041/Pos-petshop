@@ -1,4 +1,4 @@
-# API Specification — Petshot POS
+# API Specification — Petshop POS
 
 Base URL: `/api/v1`  
 Auth: `Authorization: Bearer <access_token>` (semua endpoint kecuali `/auth/*`)  

@@ -34,7 +34,7 @@ export default function LoginPage() {
       <div className="card w-full max-w-sm">
         <div className="mb-6 text-center">
           <div className="text-4xl">🐕</div>
-          <h1 className="mt-2 text-xl font-bold text-brand-700">Petshot POS</h1>
+          <h1 className="mt-2 text-xl font-bold text-brand-700">Petshop POS</h1>
           <p className="text-sm text-gray-500">Masuk untuk mulai bekerja</p>
         </div>
         <form onSubmit={submit} className="space-y-4">

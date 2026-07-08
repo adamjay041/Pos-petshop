@@ -144,6 +144,7 @@ type CheckoutRequest struct {
 	PaymentMethod string                `json:"payment_method" binding:"required"`
 	PaidAmount    int64                 `json:"paid_amount" binding:"required"`
 	Notes         string                `json:"notes"`
+	ClientRef     string                `json:"client_ref" binding:"omitempty,max=64"` // idempotency key transaksi offline
 }
 
 type GroomingRewardRequest struct {

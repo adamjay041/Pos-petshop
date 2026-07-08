@@ -73,7 +73,7 @@ export default function DashboardPage() {
                       target="_blank"
                       rel="noreferrer"
                       href={`https://wa.me/${a.customer_phone.replace(/^0/, '62').replace(/\D/g, '')}?text=${encodeURIComponent(
-                        `Halo ${a.customer_name}! Reminder appointment grooming ${a.pet_name} pada ${formatDateTime(a.scheduled_at)} di Petshot 🐾`
+                        `Halo ${a.customer_name}! Reminder appointment grooming ${a.pet_name} pada ${formatDateTime(a.scheduled_at)} di Petshop 🐾`
                       )}`}
                     >
                       WA

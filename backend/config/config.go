@@ -35,7 +35,7 @@ func Load() Config {
 		Port:             get("PORT", "8080"),
 		CORSOrigins:      get("CORS_ORIGINS", "http://localhost:3000"),
 		DefaultTenant:    get("DEFAULT_TENANT_SLUG", "petshot"),
-		AdminName:        get("DEFAULT_ADMIN_NAME", "Owner Petshot"),
+		AdminName:        get("DEFAULT_ADMIN_NAME", "Owner Petshop"),
 		AdminEmail:       get("DEFAULT_ADMIN_EMAIL", "admin@petshot.local"),
 		AdminPassword:    get("DEFAULT_ADMIN_PASSWORD", "password123"),
 	}

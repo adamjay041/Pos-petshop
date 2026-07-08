@@ -88,10 +88,24 @@ func main() {
 		Appointment: deliveryhttp.NewAppointmentHandler(apptUC),
 		Settings:    deliveryhttp.NewSettingsHandler(settingsUC),
 		Sale:        deliveryhttp.NewSaleHandler(saleUC),
-	}, tokenSvc, strings.Split(cfg.CORSOrigins, ","))
+	}, tokenSvc, parseCORSOrigins(cfg.CORSOrigins))
 
-	log.Printf("Petshot POS API listening on :%s", cfg.Port)
+	log.Printf("Petshop POS API listening on :%s", cfg.Port)
 	if err := router.Run(":" + cfg.Port); err != nil {
 		log.Fatalf("run server: %v", err)
 	}
+}
+
+// parseCORSOrigins mem-split CORS_ORIGINS berdasar koma dan membuang spasi
+// di tiap origin — env var lewat dashboard (Render dkk) gampang kepencet spasi
+// setelah koma, dan itu bikin origin tidak pernah match tanpa pesan error jelas.
+func parseCORSOrigins(raw string) []string {
+	parts := strings.Split(raw, ",")
+	out := make([]string, 0, len(parts))
+	for _, p := range parts {
+		if trimmed := strings.TrimSpace(p); trimmed != "" {
+			out = append(out, trimmed)
+		}
+	}
+	return out
 }
